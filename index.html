@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="offline_music">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>offline_music</title>
+
+    <link rel="manifest" id="pwa-manifest">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #111118;
+            --card: #16161f;
+            --accent: #ff3366;
+            --accent2: #ff6b35;
+            --gold: #ffd700;
+            --text: #f0f0f8;
+            --muted: #7070a0;
+            --border: #252535;
+            --player-h: 96px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            background: var(--bg);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: calc(var(--player-h) + var(--safe-bottom) + 16px);
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            color: var(--text);
+            background: var(--border);
+        }
+
+        .hero {
+            padding: 56px 24px 32px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 51, 102, .13) 0%, transparent 70%);
+        }
+
+        .hero h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(44px, 10vw, 90px);
+            letter-spacing: 4px;
+            line-height: 1;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--accent), var(--accent2), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .offline-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34, 197, 94, .12);
+            border: 1px solid rgba(34, 197, 94, .3);
+            color: #22c55e;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .offline-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .2
+            }
+        }
+
+        .search-wrap {
+            max-width: 560px;
+            margin: 24px auto 32px;
+            position: relative;
+            padding: 0 24px;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 14px 48px 14px 18px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 15px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .search-wrap input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-wrap input::placeholder {
+            color: var(--muted);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 38px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .section {
+            padding: 0 24px 32px;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .genre-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            padding: 0 24px;
+        }
+
+        .genre-tab {
+            padding: 7px 16px;
+            border-radius: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: 'DM Sans', sans-serif;
+            white-space: nowrap;
+        }
+
+        .genre-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .song-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .song-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform .2s, border-color .2s, box-shadow .2s;
+            position: relative;
+        }
+
+        .song-card:active {
+            transform: scale(.97);
+        }
+
+        .song-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 40px rgba(255, 51, 102, .18);
+        }
+
+        .song-cover {
+            width: 100%;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .song-cover-bg {
+            position: absolute;
+            inset: 0;
+            opacity: 0.15;
+            font-size: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: blur(18px);
+        }
+
+        .play-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, .4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity .2s;
+            font-size: 36px;
+        }
+
+        .song-card:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .song-info {
+            padding: 12px 14px;
+        }
+
+        .song-title {
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+
+        .song-artist {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .song-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 7px;
+        }
+
+        .song-duration {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .song-genre {
+            background: rgba(255, 51, 102, .15);
+            color: var(--accent);
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .playing-badge {
+            position: absolute;
+            top: 7px;
+            left: 7px;
+            background: var(--accent);
+            color: #fff;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 700;
+            display: none;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        .song-card.is-playing .playing-badge {
+            display: block;
+        }
+
+        .song-card.is-playing {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(255, 51, 102, .2);
+        }
+
+        #player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(14, 14, 22, 0.98);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border-top: 1px solid var(--border);
+            z-index: 200;
+            transform: translateY(100%);
+            transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+            padding-bottom: var(--safe-bottom);
+        }
+
+        #player.visible {
+            transform: translateY(0);
+        }
+
+        .player-inner {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            gap: 16px;
+            height: var(--player-h);
+        }
+
+        .player-thumb {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            border: 2px solid var(--border);
+            animation: none;
+        }
+
+        .player-thumb.spinning {
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0)
+            }
+
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .player-info {
+            flex: 0 0 160px;
+            min-width: 0;
+        }
+
+        .player-title {
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .player-artist {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .player-controls {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-btns {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .ctrl-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 18px;
+            cursor: pointer;
+            transition: color .2s;
+            padding: 4px;
+            line-height: 1;
+        }
+
+        .ctrl-btn:hover {
+            color: var(--text);
+        }
+
+        .ctrl-btn.play-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: transform .15s, opacity .2s;
+            box-shadow: 0 4px 20px rgba(255, 51, 102, .4);
+        }
+
+        .ctrl-btn.play-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .ctrl-btn.play-btn:active {
+            transform: scale(.95);
+        }
+
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .time-label {
+            color: var(--muted);
+            font-size: 10px;
+            min-width: 32px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 4px;
+            width: 0%;
+            transition: width .8s linear;
+            pointer-events: none;
+        }
+
+        .vol-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 120px;
+        }
+
+        .vol-icon {
+            color: var(--muted);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .vol-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .vol-fill {
+            height: 100%;
+            background: var(--muted);
+            border-radius: 4px;
+            width: 80%;
+            pointer-events: none;
+        }
+
+        .admin-login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center, rgba(255, 51, 102, .07) 0%, var(--bg) 70%);
+            padding: 24px;
+        }
+
+        .login-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 44px 36px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        .login-card .lock-icon {
+            font-size: 44px;
+            margin-bottom: 12px;
+        }
+
+        .login-card h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 34px;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .login-card p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+
+        .fg {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .fg label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .fg input {
+            width: 100%;
+            padding: 13px 15px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 15px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .fg input:focus {
+            border-color: var(--accent);
+        }
+
+        .login-submit {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: opacity .2s;
+        }
+
+        .login-submit:hover {
+            opacity: .88;
+        }
+
+        .login-error {
+            color: var(--accent);
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .admin-logo {
+            padding: 0 18px 20px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            color: var(--accent);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 18px;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+            transition: all .2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .sidebar-item.active {
+            color: var(--accent);
+            border-left-color: var(--accent);
+            background: rgba(255, 51, 102, .06);
+        }
+
+        .si-icon {
+            font-size: 16px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .admin-main {
+            flex: 1;
+            padding: 32px;
+            overflow: auto;
+        }
+
+        .admin-main h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 32px;
+            letter-spacing: 2px;
+            margin-bottom: 28px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 38px;
+            color: var(--accent);
+        }
+
+        .stat-lbl {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .upload-form {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px;
+            max-width: 680px;
+        }
+
+        .upload-form h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .fga {
+            margin-bottom: 18px;
+        }
+
+        .fga label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .fga input,
+        .fga select,
+        .fga textarea {
+            width: 100%;
+            padding: 11px 13px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color .2s;
+            resize: vertical;
+        }
+
+        .fga input:focus,
+        .fga select:focus {
+            border-color: var(--accent);
+        }
+
+        .fga select option {
+            background: var(--surface);
+        }
+
+        .emoji-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .emoji-opt {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color .15s;
+        }
+
+        .emoji-opt.selected {
+            border-color: var(--accent);
+            background: rgba(255, 51, 102, .1);
+        }
+
+        .upload-submit {
+            padding: 13px 28px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+
+        .upload-submit:hover {
+            opacity: .88;
+        }
+
+        .songs-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .songs-table th {
+            padding: 12px 18px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .songs-table td {
+            padding: 14px 18px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255, 255, 255, .04);
+            vertical-align: middle;
+        }
+
+        .songs-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .songs-table tr:hover td {
+            background: rgba(255, 255, 255, .02);
+        }
+
+        .delete-btn {
+            background: rgba(255, 51, 102, .1);
+            border: none;
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            transition: background .2s;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 51, 102, .22);
+        }
+
+        .admin-sub {
+            display: none;
+        }
+
+        .admin-sub.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state .ei {
+            font-size: 56px;
+            margin-bottom: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 110px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 22px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 999;
+            opacity: 0;
+            white-space: nowrap;
+            transition: all .3s;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+
+        .toast.error {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .install-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(255, 51, 102, .15), rgba(255, 107, 53, .1));
+            border: 1px solid rgba(255, 51, 102, .3);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin: 0 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .install-banner.hidden {
+            display: none !important;
+        }
+
+        .install-banner p {
+            flex: 1;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .install-banner p span {
+            color: var(--muted);
+            font-size: 11px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .install-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .admin-sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 220px;
+                height: 100vh;
+                background: var(--surface);
+                z-index: 300;
+                transform: translateX(-100%);
+                transition: transform .3s;
+                border-right: 1px solid var(--border);
+            }
+
+            .admin-sidebar.mobile-visible {
+                transform: translateX(0);
+            }
+
+            .admin-layout {
+                position: relative;
+            }
+
+            .admin-main {
+                padding: 16px;
+            }
+
+            .mobile-menu-btn {
+                display: flex;
+                gap: 8px;
+                padding: 10px 16px;
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                cursor: pointer;
+                color: var(--text);
+                font-size: 13px;
+                align-items: center;
+                margin-bottom: 16px;
+                font-weight: 600;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .vol-wrap {
+                display: none;
+            }
+
+            .player-info {
+                flex: 0 0 120px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══════════════ HOME ══════════════ -->
+    <div class="page active" id="home-page">
+        <header>
+            <div class="logo">📴 OFFLINE_MUSIC</div>
+            <div class="header-nav">
+                <button class="nav-btn active" onclick="showPage('home')">🏠 Asosiy</button>
+                <button class="nav-btn" onclick="showAdminLogin()">🔐 Admin</button>
+            </div>
+        </header>
+
+        <div class="hero">
+            <h1>MUSIQA<br><span>DUNYOSI</span></h1>
+            <p>Ekran o'chganda, saytdan chiqqanda — musiqa davom etadi</p>
+            <div class="offline-badge">
+                <div class="offline-dot"></div>
+                Oflayn rejim faol
+            </div>
+        </div>
+
+        <div class="install-banner hidden" id="install-banner">
+            <span style="font-size:28px">📲</span>
+            <p>
+                Telefoningizga o'rnatish
+                <span>Homescreen ga qo'shish — ilovadek ishlaydi!</span>
+            </p>
+            <button class="install-btn" id="install-btn" onclick="installPWA()">O'rnatish</button>
+            <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px"
+                onclick="document.getElementById('install-banner').classList.add('hidden')">✕</button>
+        </div>
+
+        <div class="search-wrap">
+            <input type="text" placeholder="Qo'shiq yoki ijrochi..." id="search-input" oninput="filterSongs()">
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <div class="genre-tabs" id="genre-tabs">
+            <button class="genre-tab active" onclick="filterByGenre('all',this)">🎵 Barchasi</button>
+            <button class="genre-tab" onclick="filterByGenre('pop',this)">🎤 Pop</button>
+            <button class="genre-tab" onclick="filterByGenre('rap',this)">🎧 Rap</button>
+            <button class="genre-tab" onclick="filterByGenre('lofi',this)">🌙 Lo-Fi</button>
+            <button class="genre-tab" onclick="filterByGenre('rock',this)">🎸 Rock</button>
+            <button class="genre-tab" onclick="filterByGenre('electronic',this)">🎛️ Electronic</button>
+            <button class="genre-tab" onclick="filterByGenre('classic',this)">🎻 Klassik</button>
+            <button class="genre-tab" onclick="filterByGenre('jazz',this)">🎺 Jazz</button>
+        </div>
+
+        <div class="section">
+            <div class="section-title">BARCHA QO'SHIQLAR</div>
+            <div class="song-grid" id="song-grid"></div>
+            <div class="empty-state" id="empty-state" style="display:none">
+                <div class="ei">🎵</div>
+                <p>Qo'shiqlar yo'q.<br>Admin orqali qo'shiq qo'shing!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════ ADMIN LOGIN ══════════════ -->
+    <div class="page" id="admin-login-page">
+        <div class="admin-login-wrap">
+            <div class="login-card">
+                <div class="lock-icon">🔐</div>
+                <h2>ADMIN PANEL</h2>
+                <p>Parol kiriting</p>
+                <div class="fg">
+                    <label>Parol</label>
+                    <input type="password" id="admin-pass" placeholder="••••••••"
+                        onkeydown="if(event.key==='Enter')checkLogin()">
+                </div>
+                <button class="login-submit" onclick="checkLogin()">Kirish →</button>
+                <div class="login-error" id="login-error">❌ Parol noto'g'ri!</div>
+                <button class="nav-btn" style="margin-top:18px;width:100%;text-align:center"
+                    onclick="showPage('home')">← Ortga</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════ ADMIN PANEL ══════════════ -->
+    <div class="page" id="admin-page">
+        <div class="admin-layout">
+            <!-- Mobile menu toggle -->
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()" style="display:none;margin:16px 16px 0">
+                ☰ Menyu
+            </div>
+
+            <aside class="admin-sidebar" id="admin-sidebar">
+                <div class="admin-logo">⚙️ ADMIN</div>
+                <div class="sidebar-item active" onclick="adminNav('dashboard',this)"><span class="si-icon">📊</span>
+                    Dashboard</div>
+                <div class="sidebar-item" onclick="adminNav('upload',this)"><span class="si-icon">➕</span> Qo'shiq
+                    qo'shish</div>
+                <div class="sidebar-item" onclick="adminNav('songs',this)"><span class="si-icon">🎵</span> Barcha
+                    qo'shiqlar</div>
+                <div class="sidebar-item" onclick="showPage('home')" style="position:absolute;bottom:20px;width:196px">
+                    <span class="si-icon">🏠</span> Saytga qaytish</div>
+            </aside>
+
+            <main class="admin-main">
+                <!-- DASHBOARD -->
+                <div class="admin-sub active" id="sub-dashboard">
+                    <h2>📊 DASHBOARD</h2>
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-val" id="stat-total">0</div>
+                            <div class="stat-lbl">Jami qo'shiqlar</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-val" id="stat-genres">0</div>
+                            <div class="stat-lbl">Janrlar</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-val" id="stat-artists">0</div>
+                            <div class="stat-lbl">Ijrochilar</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-val">📴</div>
+                            <div class="stat-lbl">Offline rejim</div>
+                        </div>
+                    </div>
+                    <div class="section-title"
+                        style="font-family:'Bebas Neue';font-size:24px;letter-spacing:2px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+                        SO'NGGI QO'SHIQLAR
+                        <span style="flex:1;height:1px;background:var(--border);display:block"></span>
+                    </div>
+                    <div id="recent-songs-list"></div>
+                </div>
+
+                <!-- UPLOAD -->
+                <div class="admin-sub" id="sub-upload">
+                    <h2>➕ QO'SHIQ QO'SHISH</h2>
+                    <div class="upload-form">
+                        <h3>Yangi qo'shiq</h3>
+                        <div class="form-row">
+                            <div class="fga"><label>Qo'shiq nomi *</label><input type="text" id="uf-title"
+                                    placeholder="Sevgi qo'shig'i"></div>
+                            <div class="fga"><label>Ijrochi *</label><input type="text" id="uf-artist"
+                                    placeholder="Ulugbek Rahmatullayev"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="fga">
+                                <label>Janr</label>
+                                <select id="uf-genre">
+                                    <option value="pop">🎤 Pop</option>
+                                    <option value="rap">🎧 Rap</option>
+                                    <option value="lofi">🌙 Lo-Fi</option>
+                                    <option value="rock">🎸 Rock</option>
+                                    <option value="electronic">🎛️ Electronic</option>
+                                    <option value="classic">🎻 Klassik</option>
+                                    <option value="jazz">🎺 Jazz</option>
+                                </select>
+                            </div>
+                            <div class="fga"><label>Davomiyligi</label><input type="text" id="uf-duration"
+                                    placeholder="3:24"></div>
+                        </div>
+                        <div class="fga">
+                            <label>Muqova emoji</label>
+                            <div class="emoji-picker" id="emoji-picker"></div>
+                        </div>
+                        <div class="fga">
+                            <label>🎵 Audio fayl (MP3 / WAV) — oflayn saqlash</label>
+                            <input type="file" id="uf-audio" accept="audio/*">
+                        </div>
+                        <div class="fga">
+                            <label>🌐 Yoki Audio URL</label>
+                            <input type="text" id="uf-url" placeholder="https://example.com/song.mp3">
+                            <div style="color: var(--muted); font-size: 11px; margin-top: 6px;">💡 TO'G'RI LINKNI
+                                KIRITING: https://example.com/song.mp3</div>
+                        </div>
+                        <button class="upload-submit" onclick="addSong()">✅ Saqlash</button>
+                    </div>
+                </div>
+
+                <!-- SONGS LIST -->
+                <div class="admin-sub" id="sub-songs">
+                    <h2>🎵 BARCHA QO'SHIQLAR</h2>
+                    <table class="songs-table" id="admin-songs-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Nomi</th>
+                                <th>Ijrochi</th>
+                                <th>Janr</th>
+                                <th>Vaqt</th>
+                                <th>O'chirish</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-songs-body"></tbody>
+                    </table>
+                    <div class="empty-state" id="admin-empty" style="display:none">
+                        <div class="ei">📋</div>
+                        <p>Qo'shiqlar yo'q.</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ══════════════ PLAYER ══════════════ -->
+    <div id="player">
+        <div class="player-inner">
+            <div class="player-thumb" id="player-thumb">🎵</div>
+            <div class="player-info">
+                <div class="player-title" id="player-title">—</div>
+                <div class="player-artist" id="player-artist">—</div>
+            </div>
+            <div class="player-controls">
+                <div class="ctrl-btns">
+                    <button class="ctrl-btn" onclick="prevSong()" title="Oldingi">⏮</button>
+                    <button class="ctrl-btn play-btn" id="play-pause-btn" onclick="togglePlay()">▶</button>
+                    <button class="ctrl-btn" onclick="nextSong()" title="Keyingi">⏭</button>
+                </div>
+                <div class="progress-wrap">
+                    <span class="time-label" id="cur-time">0:00</span>
+                    <div class="progress-bar" id="progress-bar" onclick="seekTo(event)">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <span class="time-label" id="tot-time">0:00</span>
+                </div>
+            </div>
+            <div class="vol-wrap">
+                <span class="vol-icon" onclick="toggleMute()">🔊</span>
+                <div class="vol-bar" onclick="setVolume(event)">
+                    <div class="vol-fill" id="vol-fill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <audio id="audio-engine" preload="auto" playsinline x-webkit-airplay="allow" webkit-playsinline="true"></audio>
+
+    <script>
+        const ADMIN_PASS = 'laziz123';
+        const EMOJIS = ['🎵', '🎶', '🎸', '🎹', '🎺', '🎻', '🥁', '🎤', '🎧', '🌟', '🔥', '💜', '❤️', '🌙', '☀️', '🌊', '🍀', '🦋', '🎼', '🎙️'];
+
+        let songs = [];
+        let currentIdx = -1;
+        let isPlaying = false;
+        let currentGenre = 'all';
+        let filterText = '';
+        let selectedEmoji = '🎵';
+        let isMuted = false;
+        let lastVolume = 0.8;
+        let deferredInstallPrompt = null;
+
+        const audio = document.getElementById('audio-engine');
+        audio.volume = lastVolume;
+
+        function loadSongs() {
+            try {
+                const raw = localStorage.getItem('om_songs_v2');
+                songs = raw ? JSON.parse(raw) : [];
+            } catch (e) { songs = []; }
+        }
+
+        function saveSongsMeta() {
+            const meta = songs.map(s => ({ ...s, audioData: s.audioData ? '__HAS_AUDIO__' : null }));
+            try { localStorage.setItem('om_songs_v2', JSON.stringify(meta)); } catch (e) { }
+        }
+
+        const DB_NAME = 'offline_music_db';
+        const DB_VER = 1;
+        let db = null;
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                if (db) return resolve(db);
+                const req = indexedDB.open(DB_NAME, DB_VER);
+                req.onupgradeneeded = e => {
+                    const d = e.target.result;
+                    if (!d.objectStoreNames.contains('audio')) d.createObjectStore('audio', { keyPath: 'id' });
+                };
+                req.onsuccess = e => { db = e.target.result; resolve(db); };
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveAudioBlob(id, dataUrl) {
+            const d = await openDB();
+            return new Promise((res, rej) => {
+                const tx = d.transaction('audio', 'readwrite');
+                tx.objectStore('audio').put({ id, dataUrl });
+                tx.oncomplete = () => res();
+                tx.onerror = () => rej(tx.error);
+            });
+        }
+
+        async function getAudioBlob(id) {
+            const d = await openDB();
+            return new Promise((res, rej) => {
+                const tx = d.transaction('audio', 'readonly');
+                const req = tx.objectStore('audio').get(id);
+                req.onsuccess = () => res(req.result ? req.result.dataUrl : null);
+                req.onerror = () => res(null);
+            });
+        }
+
+        async function deleteAudioBlob(id) {
+            const d = await openDB();
+            return new Promise((res) => {
+                const tx = d.transaction('audio', 'readwrite');
+                tx.objectStore('audio').delete(id);
+                tx.oncomplete = () => res();
+            });
+        }
+
+        const manifest = {
+            name: "offline_music",
+            short_name: "offline_music",
+            description: "Oflayn musiqa platformasi",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#0a0a0f",
+            theme_color: "#0a0a0f",
+            orientation: "portrait-primary",
+            icons: [{
+                src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230a0a0f'/><text y='130' x='20' font-size='130'>🎵</text></svg>`),
+                sizes: "192x192", type: "image/svg+xml"
+            }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            document.getElementById('install-banner').classList.remove('hidden');
+        });
+
+        function installPWA() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(r => {
+                if (r.outcome === 'accepted') {
+                    document.getElementById('install-banner').classList.add('hidden');
+                    showToast('✅ O\'rnatildi!', 'success');
+                }
+                deferredInstallPrompt = null;
+            });
+        }
+
+        function setupMediaSession() {
+            if (!('mediaSession' in navigator)) return;
+
+            navigator.mediaSession.setActionHandler('play', () => {
+                audio.play();
+                isPlaying = true; updatePlayBtn();
+            });
+            navigator.mediaSession.setActionHandler('pause', () => {
+                audio.pause();
+                isPlaying = false; updatePlayBtn();
+            });
+            navigator.mediaSession.setActionHandler('previoustrack', prevSong);
+            navigator.mediaSession.setActionHandler('nexttrack', nextSong);
+            navigator.mediaSession.setActionHandler('seekbackward', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
+            navigator.mediaSession.setActionHandler('seekforward', () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10); });
+        }
+
+        function updateMediaSessionMeta(song) {
+            if (!('mediaSession' in navigator)) return;
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: song.title,
+                artist: song.artist,
+                album: 'offline_music',
+                artwork: [
+                    { src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'><rect width='300' height='300' fill='%2316161f'/><text y='220' x='30' font-size='200'>${song.emoji}</text></svg>`)}`, sizes: '300x300', type: 'image/svg+xml' }
+                ]
+            });
+        }
+
+        function showPage(p) {
+            document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+            document.getElementById(p + '-page').classList.add('active');
+            window.scrollTo(0, 0);
+            if (p === 'home') renderSongs();
+            if (p === 'admin') updateAdmin();
+        }
+
+        function showAdminLogin() {
+            showPage('admin-login');
+            document.getElementById('admin-pass').value = '';
+            document.getElementById('login-error').style.display = 'none';
+        }
+
+        function checkLogin() {
+            if (document.getElementById('admin-pass').value === ADMIN_PASS) {
+                showPage('admin'); updateAdmin();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+                document.getElementById('admin-pass').value = '';
+                document.getElementById('admin-pass').focus();
+            }
+        }
+
+        function adminNav(sub, el) {
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelectorAll('.admin-sub').forEach(s => s.classList.remove('active'));
+            document.getElementById('sub-' + sub).classList.add('active');
+            if (sub === 'songs') renderAdminSongs();
+
+            // Mobile da menuyu yopish
+            if (window.innerWidth <= 768) {
+                const sidebar = document.getElementById('admin-sidebar');
+                if (sidebar) sidebar.classList.remove('mobile-visible');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('admin-sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('mobile-visible');
+            }
+        }
+
+        // Mobile da menyu tugmasini ko'rsatish
+        function updateMobileMenuBtn() {
+            const btn = document.querySelector('.mobile-menu-btn');
+            if (btn) {
+                if (window.innerWidth <= 768) {
+                    btn.style.display = 'flex';
+                } else {
+                    btn.style.display = 'none';
+                }
+            }
+        }
+
+        window.addEventListener('resize', updateMobileMenuBtn);
+
+        function buildEmojiPicker() {
+            const wrap = document.getElementById('emoji-picker');
+            wrap.innerHTML = '';
+            EMOJIS.forEach(e => {
+                const btn = document.createElement('div');
+                btn.className = 'emoji-opt' + (e === selectedEmoji ? ' selected' : '');
+                btn.textContent = e;
+                btn.onclick = () => {
+                    selectedEmoji = e;
+                    document.querySelectorAll('.emoji-opt').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                };
+                wrap.appendChild(btn);
+            });
+        }
+
+        function getFiltered() {
+            return songs.filter(s => {
+                const mg = currentGenre === 'all' || s.genre === currentGenre;
+                const mt = !filterText || s.title.toLowerCase().includes(filterText) || s.artist.toLowerCase().includes(filterText);
+                return mg && mt;
+            });
+        }
+
+        function renderSongs() {
+            const grid = document.getElementById('song-grid');
+            const empty = document.getElementById('empty-state');
+            const list = getFiltered();
+            grid.innerHTML = '';
+            if (!list.length) {
+                empty.style.display = 'block'; grid.style.display = 'none'; return;
+            }
+            empty.style.display = 'none'; grid.style.display = 'grid';
+            list.forEach(s => {
+                const realIdx = songs.indexOf(s);
+                const card = document.createElement('div');
+                card.className = 'song-card' + (currentIdx === realIdx ? ' is-playing' : '');
+                card.onclick = () => playSong(realIdx);
+                const hasAudio = s.audioData === '__HAS_AUDIO__' || s.audioData;
+                card.innerHTML = `
+      <div class="song-cover" style="background:linear-gradient(135deg,${hc(s.artist)},${hc(s.title)})">
+        <div class="song-cover-bg">${s.emoji}</div>
+        <span style="position:relative;z-index:1;font-size:48px">${s.emoji}</span>
+        <div class="play-overlay">▶</div>
+      </div>
+      <div class="playing-badge">▶ IJRO</div>
+      <div class="song-info">
+        <div class="song-title">${s.title}</div>
+        <div class="song-artist">${s.artist}</div>
+        <div class="song-meta">
+          <span class="song-duration">${hasAudio ? '📴' : '🌐'} ${s.duration || '—'}</span>
+          <span class="song-genre">${gl(s.genre)}</span>
+        </div>
+      </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        function hc(str) {
+            let h = 0;
+            for (let c of str) h = (h * 31 + c.charCodeAt(0)) & 0xffffff;
+            return ['#ff336625', '#ff6b3525', '#8b5cf625', '#06b6d425', '#22c55e25', '#f59e0b25'][Math.abs(h) % 6];
+        }
+
+        function gl(g) {
+            return { pop: '🎤 Pop', rap: '🎧 Rap', lofi: '🌙 Lo-Fi', rock: '🎸 Rock', electronic: '🎛️ Electronic', classic: '🎻 Klassik', jazz: '🎺 Jazz' }[g] || g;
+        }
+
+        function filterSongs() {
+            filterText = document.getElementById('search-input').value.toLowerCase();
+            renderSongs();
+        }
+
+        function filterByGenre(g, btn) {
+            currentGenre = g;
+            document.querySelectorAll('.genre-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderSongs();
+        }
+
+        async function playSong(idx) {
+            if (idx < 0 || idx >= songs.length) return;
+            currentIdx = idx;
+            const s = songs[idx];
+
+            document.getElementById('player-thumb').textContent = s.emoji;
+            document.getElementById('player-title').textContent = s.title;
+            document.getElementById('player-artist').textContent = s.artist;
+            document.getElementById('player').classList.add('visible');
+            document.getElementById('player-thumb').classList.add('spinning');
+
+            updateMediaSessionMeta(s);
+
+            let src = null;
+
+            if (s.audioData === '__HAS_AUDIO__') {
+                src = await getAudioBlob(s.id);
+            } else if (s.audioData) {
+                src = s.audioData;
+            } else if (s.url) {
+                src = s.url;
+            }
+
+            if (src) {
+                audio.src = src;
+                audio.crossOrigin = "anonymous";
+                audio.load();
+
+                const playPromise = audio.play();
+                if (playPromise) {
+                    playPromise.then(() => {
+                        isPlaying = true;
+                        updatePlayBtn();
+                        updateMediaState('playing');
+                    }).catch(err => {
+                        console.warn('Autoplay blocked:', err);
+                        isPlaying = false; updatePlayBtn();
+                        showToast('▶ O\'ynash tugmasini bosing', 'success');
+                    });
+                }
+            } else {
+                stopAudio();
+                simulatePlay(s.duration);
+            }
+
+            renderSongs();
+        }
+
+        function stopAudio() {
+            audio.pause();
+            audio.src = '';
+            clearInterval(simInterval);
+        }
+
+        let simInterval, simProgress = 0, simTotal = 0;
+
+        function simulatePlay(dur) {
+            clearInterval(simInterval);
+            simProgress = 0;
+            if (dur) { const p = dur.split(':'); simTotal = parseInt(p[0]) * 60 + parseInt(p[1] || 0); }
+            else simTotal = 180;
+            isPlaying = true; updatePlayBtn();
+            simInterval = setInterval(() => {
+                if (!isPlaying) return;
+                simProgress++;
+                if (simProgress >= simTotal) { clearInterval(simInterval); nextSong(); return; }
+                updateProgressUI(simProgress, simTotal);
+            }, 1000);
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) updateProgressUI(audio.currentTime, audio.duration);
+        });
+        audio.addEventListener('ended', () => nextSong());
+        audio.addEventListener('play', () => {
+            isPlaying = true; updatePlayBtn(); updateMediaState('playing');
+            document.getElementById('player-thumb').classList.add('spinning');
+        });
+        audio.addEventListener('pause', () => {
+            isPlaying = false; updatePlayBtn(); updateMediaState('paused');
+            document.getElementById('player-thumb').classList.remove('spinning');
+        });
+        audio.addEventListener('error', (e) => {
+            console.warn('Audio error:', e);
+            showToast('⚠️ Audio yuklanmadi - URL tekshiring!', 'error');
+        });
+
+        function updateMediaState(state) {
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.playbackState = state;
+            }
+        }
+
+        function togglePlay() {
+            if (currentIdx < 0) return;
+            const s = songs[currentIdx];
+            if (audio.src && audio.src !== window.location.href) {
+                if (isPlaying) { audio.pause(); }
+                else {
+                    const p = audio.play();
+                    if (p) p.catch(() => { });
+                }
+            } else {
+                isPlaying = !isPlaying;
+                updatePlayBtn();
+                if (!isPlaying) document.getElementById('player-thumb').classList.remove('spinning');
+                else document.getElementById('player-thumb').classList.add('spinning');
+            }
+        }
+
+        function updatePlayBtn() {
+            document.getElementById('play-pause-btn').textContent = isPlaying ? '⏸' : '▶';
+        }
+
+        function updateProgressUI(cur, tot) {
+            const pct = tot ? (cur / tot * 100) : 0;
+            document.getElementById('progress-fill').style.width = pct + '%';
+            document.getElementById('cur-time').textContent = fmt(cur);
+            document.getElementById('tot-time').textContent = fmt(tot);
+
+            if ('mediaSession' in navigator && audio.duration) {
+                try {
+                    navigator.mediaSession.setPositionState({
+                        duration: audio.duration,
+                        playbackRate: audio.playbackRate,
+                        position: audio.currentTime
+                    });
+                } catch (e) { }
+            }
+        }
+
+        function fmt(s) {
+            s = Math.floor(s || 0);
+            return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        }
+
+        function seekTo(e) {
+            const bar = document.getElementById('progress-bar');
+            const pct = Math.max(0, Math.min(1, e.offsetX / bar.offsetWidth));
+            if (audio.duration) { audio.currentTime = pct * audio.duration; }
+            else { simProgress = Math.floor(pct * simTotal); }
+        }
+
+        function setVolume(e) {
+            const bar = e.currentTarget;
+            const pct = Math.max(0, Math.min(1, e.offsetX / bar.offsetWidth));
+            lastVolume = pct;
+            audio.volume = pct;
+            isMuted = false;
+            document.getElementById('vol-fill').style.width = (pct * 100) + '%';
+            document.querySelector('.vol-icon').textContent = pct > 0.5 ? '🔊' : pct > 0 ? '🔉' : '🔇';
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            audio.volume = isMuted ? 0 : lastVolume;
+            document.getElementById('vol-fill').style.width = isMuted ? '0%' : (lastVolume * 100) + '%';
+            document.querySelector('.vol-icon').textContent = isMuted ? '🔇' : '🔊';
+        }
+
+        function prevSong() {
+            if (!songs.length) return;
+            playSong((currentIdx - 1 + songs.length) % songs.length);
+        }
+        function nextSong() {
+            if (!songs.length) return;
+            playSong((currentIdx + 1) % songs.length);
+        }
+
+        function addSong() {
+            const title = document.getElementById('uf-title').value.trim();
+            const artist = document.getElementById('uf-artist').value.trim();
+            if (!title || !artist) { showToast('Nomi va ijrochi majburiy!', 'error'); return; }
+
+            const genre = document.getElementById('uf-genre').value;
+            const duration = document.getElementById('uf-duration').value.trim() || '3:00';
+            const url = document.getElementById('uf-url').value.trim();
+            const fileInput = document.getElementById('uf-audio');
+
+            const song = {
+                id: Date.now(), title, artist, genre,
+                duration, emoji: selectedEmoji, url: url || null, audioData: null
+            };
+
+            const btn = document.querySelector('.upload-submit');
+            btn.textContent = '⏳ Saqlanmoqda...';
+            btn.disabled = true;
+
+            if (fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = async e => {
+                    const dataUrl = e.target.result;
+                    await saveAudioBlob(song.id, dataUrl);
+                    song.audioData = '__HAS_AUDIO__';
+                    pushSong(song);
+                    btn.textContent = '✅ Saqlash'; btn.disabled = false;
+                };
+                reader.onerror = () => {
+                    showToast('❌ Fayl o\'qilmadi', 'error');
+                    btn.textContent = '✅ Saqlash'; btn.disabled = false;
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else if (url) {
+                // Only add URL
+                pushSong(song);
+                btn.textContent = '✅ Saqlash'; btn.disabled = false;
+            } else {
+                showToast('Fayl yoki URL kiriting!', 'error');
+                btn.textContent = '✅ Saqlash'; btn.disabled = false;
+            }
+        }
+
+        function pushSong(song) {
+            songs.unshift(song);
+            saveSongsMeta();
+            clearForm();
+            updateAdmin();
+            renderSongs();
+            showToast('✅ Qo\'shiq qo\'shildi!', 'success');
+        }
+
+        function clearForm() {
+            ['uf-title', 'uf-artist', 'uf-duration', 'uf-url'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('uf-audio').value = '';
+            document.getElementById('uf-genre').selectedIndex = 0;
+        }
+
+        async function deleteSong(id) {
+            await deleteAudioBlob(id);
+            songs = songs.filter(s => s.id !== id);
+            saveSongsMeta();
+            renderAdminSongs();
+            updateAdmin();
+            renderSongs();
+            if (currentIdx >= songs.length) currentIdx = songs.length - 1;
+            showToast('🗑️ O\'chirildi', 'error');
+        }
+
+        function renderAdminSongs() {
+            const tbody = document.getElementById('admin-songs-body');
+            const empty = document.getElementById('admin-empty');
+            const table = document.getElementById('admin-songs-table');
+            tbody.innerHTML = '';
+            if (!songs.length) {
+                empty.style.display = 'block'; table.style.display = 'none'; return;
+            }
+            empty.style.display = 'none'; table.style.display = 'table';
+            songs.forEach(s => {
+                const tr = document.createElement('tr');
+                const hasFile = s.audioData === '__HAS_AUDIO__' || (s.audioData && s.audioData.startsWith('data:'));
+                tr.innerHTML = `
+      <td style="font-size:22px">${s.emoji}</td>
+      <td><strong>${s.title}</strong> ${hasFile ? '<span style="color:#22c55e;font-size:10px">📴 offline</span>' : s.url ? '<span style="color:#ff9500;font-size:10px">🌐 URL</span>' : ''}</td>
+      <td style="color:var(--muted)">${s.artist}</td>
+      <td><span class="song-genre">${gl(s.genre)}</span></td>
+      <td style="color:var(--muted)">${s.duration}</td>
+      <td><button class="delete-btn" onclick="deleteSong(${s.id})">🗑️ O'chirish</button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateAdmin() {
+            document.getElementById('stat-total').textContent = songs.length;
+            document.getElementById('stat-genres').textContent = new Set(songs.map(s => s.genre)).size;
+            document.getElementById('stat-artists').textContent = new Set(songs.map(s => s.artist)).size;
+            const recent = document.getElementById('recent-songs-list');
+            const last5 = songs.slice(0, 5);
+            if (!last5.length) { recent.innerHTML = '<div style="color:var(--muted);padding:16px">Hali qo\'shiq yo\'q</div>'; return; }
+            recent.innerHTML = last5.map(s => `
+    <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:26px">${s.emoji}</span>
+      <div>
+        <div style="font-weight:600;font-size:14px">${s.title}</div>
+        <div style="color:var(--muted);font-size:12px">${s.artist} · ${gl(s.genre)}</div>
+      </div>
+      <span style="margin-left:auto;color:var(--muted);font-size:11px">⏱ ${s.duration}</span>
+    </div>`).join('');
+        }
+
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show ' + type;
+            setTimeout(() => t.className = 'toast', 2800);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.target.tagName === 'INPUT') return;
+            if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+            if (e.code === 'ArrowRight') nextSong();
+            if (e.code === 'ArrowLeft') prevSong();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && currentIdx >= 0) {
+                updateMediaSessionMeta(songs[currentIdx]);
+            }
+        });
+
+        function registerSW() {
+            if (!('serviceWorker' in navigator)) return;
+            const swCode = `
+const CACHE = 'offline_music_v2';
+const toCache = [self.location.pathname, self.location.href];
+
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE).then(c => {
+      return Promise.allSettled(toCache.map(u => c.add(u).catch(()=>{})));
+    })
+  );
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      if (cached) return cached;
+      return fetch(e.request).then(res => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+        }
+        return res;
+      }).catch(() => cached || new Response('Offline', {status: 503}));
+    })
+  );
+});
+  `;
+            try {
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                navigator.serviceWorker.register(swUrl).then(reg => {
+                    console.log('SW registered:', reg.scope);
+                }).catch(e => console.warn('SW reg failed:', e));
+            } catch (e) { }
+        }
+
+        (async function init() {
+            await openDB();
+            loadSongs();
+
+            // Agar qo'shiq bo'lmasa, test musiqalarini qo'sh
+            if (songs.length === 0) {
+                const testSongs = [
+                    {
+                        id: 1001,
+                        title: "Sevgi Qo'shig'i",
+                        artist: "Ulugbek Rahmatullayev",
+                        genre: "pop",
+                        duration: "3:45",
+                        emoji: "❤️",
+                        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                        audioData: null
+                    },
+                    {
+                        id: 1002,
+                        title: "Yomon Qo'shiq",
+                        artist: "Test Artist",
+                        genre: "rock",
+                        duration: "4:12",
+                        emoji: "🎸",
+                        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+                        audioData: null
+                    },
+                    {
+                        id: 1003,
+                        title: "Lo-Fi Vibes",
+                        artist: "Night City",
+                        genre: "lofi",
+                        duration: "3:22",
+                        emoji: "🌙",
+                        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+                        audioData: null
+                    },
+                    {
+                        id: 1004,
+                        title: "Jazz Time",
+                        artist: "Blue Notes",
+                        genre: "jazz",
+                        duration: "5:10",
+                        emoji: "🎺",
+                        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+                        audioData: null
+                    },
+                    {
+                        id: 1005,
+                        title: "Electronic Dreams",
+                        artist: "Synth Wave",
+                        genre: "electronic",
+                        duration: "3:58",
+                        emoji: "🎛️",
+                        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+                        audioData: null
+                    },
+                    {
+                        id: 1006,
+                        title: "Rap Legends",
+                        artist: "MC Flow",
+                        genre: "rap",
+                        duration: "4:05",
+                        emoji: "🎤",
+                        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+                        audioData: null
+                    }
+                ];
+
+                songs = testSongs;
+                saveSongsMeta();
+                showToast('🎵 Test musiqalar qo\'shildi!', 'success');
+            }
+
+            renderSongs();
+            buildEmojiPicker();
+            setupMediaSession();
+            registerSW();
+            document.getElementById('vol-fill').style.width = (lastVolume * 100) + '%';
+            updateMobileMenuBtn();
+        })();
+    </script>
+</body>
+
+</html>
